@@ -1,0 +1,365 @@
+[
+  {
+    "id": "cp-dome-2-4mp",
+    "name": "CP PLUS 2.4MP Dome IP Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "CP Plus",
+    "description": "High-definition 2.4MP indoor dome camera with smart IR night vision up to 20m and durable protective housing.",
+    "specs": ["2.4 Megapixel Resolution", "20m IR Night Vision", "Indoor Ceiling Mount", "PoE Supported"],
+    "image": "/assets/cctv/cpdomeip.jpg",
+    "badge": "Popular"
+  },
+  {
+    "id": "cp-bullet-hd",
+    "name": "CP PLUS HD Weatherproof Bullet Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "CP Plus",
+    "description": "Rugged outdoor bullet camera engineered for 24/7 surveillance in all weather conditions with crisp long-range vision.",
+    "specs": ["Weatherproof IP66 Housing", "Full HD 1080p Video", "Smart IR 30m Range", "Day/Night Auto Switch"],
+    "image": "/assets/cctv/cpdvr1.jpg"
+  },
+  {
+    "id": "cp-ptz-360",
+    "name": "CP PLUS 360° Pan-Tilt-Zoom (PTZ) Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "CP Plus",
+    "description": "Commercial-grade high speed PTZ camera with continuous 360-degree rotation and powerful optical zoom.",
+    "specs": ["360° Endless Pan & Tilt", "High Optical Zoom", "Preset Tour & Auto Patrol", "Smart Motion Tracking"],
+    "image": "/assets/cctv/cpplusptz.jpg",
+    "badge": "Commercial"
+  },
+  {
+    "id": "cp-smart-wifi",
+    "name": "CP PLUS Smart Wi-Fi Home Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "CP Plus",
+    "description": "Wireless smart camera with two-way audio, mobile app live viewing, and instant intrusion alerts.",
+    "specs": ["Wi-Fi Connectivity", "Two-Way Audio Talk", "MicroSD Slot up to 256GB", "Mobile App Support"],
+    "image": "/assets/cctv/cpplussmart.jpg",
+    "badge": "Smart Home"
+  },
+  {
+    "id": "dahua-bullet",
+    "name": "Dahua Full HD Outdoor Bullet Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Dahua",
+    "description": "Crisp surveillance bullet camera with advanced low-light sensor and metal enclosure for outdoor security.",
+    "specs": ["Starlight Low-Light Sensor", "IP67 Weatherproof", "Smart IR 30m", "Wide Angle Lens"],
+    "image": "/assets/cctv/dahuabullet.jpg",
+    "badge": "Best Seller"
+  },
+  {
+    "id": "dahua-dome",
+    "name": "Dahua High-Clarity Dome Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Dahua",
+    "description": "Discreet ceiling dome camera with wide field of view, ideal for offices, shops, and home interiors.",
+    "specs": ["High Resolution Optics", "Vandal-Resistant Body", "20m Night IR", "D-WDR Backlight Compensation"],
+    "image": "/assets/cctv/dahuadome.jpg"
+  },
+  {
+    "id": "dahua-ptz",
+    "name": "Dahua High-Speed PTZ Dome Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Dahua",
+    "description": "Professional high-speed tracking PTZ camera for large properties, factories, and commercial compounds.",
+    "specs": ["High Optical & Digital Zoom", "Auto-Focus Mechanism", "Heavy Duty Housing", "100m IR Illumination"],
+    "image": "/assets/cctv/dahuaptz.jpg",
+    "badge": "High Performance"
+  },
+  {
+    "id": "dahua-smart",
+    "name": "Dahua Smart AI Wireless Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Dahua",
+    "description": "AI-assisted home security camera with human detection alerts, two-way intercom, and cloud/card recording.",
+    "specs": ["AI Human Body Detection", "Built-in Siren & Mic", "Wi-Fi 2.4GHz", "Cloud & SD Storage"],
+    "image": "/assets/cctv/dahuasmart.jpg"
+  },
+  {
+    "id": "hik-bullet",
+    "name": "Hikvision Turbo HD Bullet Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Hikvision",
+    "description": "Industry-standard Turbo HD bullet camera with EXIR night illumination and exceptional durability.",
+    "specs": ["EXIR 2.0 Smart IR up to 40m", "IP67 Water and Dust Resistant", "4-in-1 Video Output Switchable", "Crisp Full HD Video"],
+    "image": "/assets/cctv/hikbullet.jpg",
+    "badge": "Heavy Duty"
+  },
+  {
+    "id": "hik-dome",
+    "name": "Hikvision EXIR Indoor Dome Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Hikvision",
+    "description": "Sleek indoor dome camera providing crystal clear HD video and uniform infrared lighting without hot spots.",
+    "specs": ["Smart EXIR Infrared Lighting", "Wide Angle Surveillance", "Easy Pan/Tilt Adjustment", "True Day & Night ICR"],
+    "image": "/assets/cctv/hikdome.jpg"
+  },
+  {
+    "id": "hik-ptz",
+    "name": "Hikvision Speed Dome PTZ Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Hikvision",
+    "description": "Superior zoom speed dome camera with ultra-fast positioning and high-intensity night vision.",
+    "specs": ["Super Fast Pan/Tilt Rotation", "Extended Optical Zoom", "3D Intelligent Positioning", "Weatherproof All-Season"],
+    "image": "/assets/cctv/hikptz.jpg",
+    "badge": "Enterprise"
+  },
+  {
+    "id": "true-bullet",
+    "name": "Trueview Smart Color Bullet Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Trueview",
+    "description": "Full-color night vision bullet camera ensuring vivid color video recording even in pitch-black surroundings.",
+    "specs": ["Full Color Night Vision", "Built-in Warm White LEDs", "Weatherproof Protection", "Ultra HD Clarity"],
+    "image": "/assets/cctv/truebullet.jpg",
+    "badge": "Full Color Night"
+  },
+  {
+    "id": "true-dome",
+    "name": "Trueview 3MP HD Dome Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Trueview",
+    "description": "3 Megapixel dome camera tailored for crystal clear indoor monitoring of retail shops, bank counters, and homes.",
+    "specs": ["3.0MP High Definition", "Clean Dome Enclosure", "Night Vision IR Array", "Plug & Play Setup"],
+    "image": "/assets/cctv/truedome.jpg"
+  },
+  {
+    "id": "true-ptz",
+    "name": "Trueview 360° Smart Auto-Tracking PTZ",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Trueview",
+    "description": "Wireless PTZ camera with auto motion follow, spotlight alarm, and mobile app tilt control.",
+    "specs": ["Auto Human Tracking", "355° Pan & 90° Tilt", "Dual Light Night Vision", "Instant Push Notifications"],
+    "image": "/assets/cctv/trueviewptz.jpg"
+  },
+  {
+    "id": "true-smart",
+    "name": "Trueview Wi-Fi Security Smart Cam",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Trueview",
+    "description": "Compact wireless camera with built-in battery backup support and remote voice communication.",
+    "specs": ["Wireless Connectivity", "Two-Way Audio Talk", "Easy Magnetic Mount", "High Definition Recording"],
+    "image": "/assets/cctv/trueviewsmart.jpg"
+  },
+  {
+    "id": "prama-bullet",
+    "name": "Prama Full HD Surveillance Bullet Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Prama",
+    "description": "Make-in-India premium surveillance bullet camera engineered for reliable round-the-clock outdoor monitoring.",
+    "specs": ["Made in India Quality", "IP66 Weather Resistance", "High Range Infrared IR", "DNR Noise Reduction"],
+    "image": "/assets/cctv/prama bull.jpg"
+  },
+  {
+    "id": "prama-dome",
+    "name": "Prama HD Interior Dome Camera",
+    "category": "cctv",
+    "categoryLabel": "CCTV Cameras",
+    "brand": "Prama",
+    "description": "Compact and reliable indoor dome camera with sharp picture rendering and robust construction.",
+    "specs": ["Clear HD Video Rendering", "Even IR Night Coverage", "Easy Surface Mounting", "Low Power Consumption"],
+    "image": "/assets/cctv/prama dome.jpg"
+  },
+  {
+    "id": "cp-dvr",
+    "name": "CP PLUS HD Video Surveillance DVR",
+    "category": "nvr",
+    "categoryLabel": "NVR & DVR",
+    "brand": "CP Plus",
+    "description": "Multi-channel digital video recorder supporting analog and HD cameras with H.265+ compression for longer storage.",
+    "specs": ["4 / 8 / 16 Channel Options", "H.265+ Video Compression", "HDMI & VGA Output", "Mobile View with gCMOB App"],
+    "image": "/assets/nvr/cp dvr.jpg",
+    "badge": "Top Choice"
+  },
+  {
+    "id": "cp-nvr",
+    "name": "CP PLUS Network Video Recorder (NVR)",
+    "category": "nvr",
+    "categoryLabel": "NVR & DVR",
+    "brand": "CP Plus",
+    "description": "High-bandwidth IP camera network video recorder with 4K recording support and intelligent playback.",
+    "specs": ["Up to 4K Recording Resolution", "PoE Network Ports Available", "SATA HDD Support up to 10TB", "Remote Cloud Access"],
+    "image": "/assets/nvr/cp nvr.jpg"
+  },
+  {
+    "id": "dah-dvr",
+    "name": "Dahua XVR / DVR Video Recorder",
+    "category": "nvr",
+    "categoryLabel": "NVR & DVR",
+    "brand": "Dahua",
+    "description": "Smart multi-format recorder with AI perimeter protection, face detection, and smart search capabilities.",
+    "specs": ["SMD Plus Motion Detection", "Multi-System Auto Recognition", "H.265 Compression", "Dual Video Stream"],
+    "image": "/assets/nvr/dah dvr.jpg"
+  },
+  {
+    "id": "dah-nvr",
+    "name": "Dahua 4K IP Network Video Recorder",
+    "category": "nvr",
+    "categoryLabel": "NVR & DVR",
+    "brand": "Dahua",
+    "description": "Industrial-strength NVR engineered for reliable multi-camera recording with instant remote access.",
+    "specs": ["Ultra HD 4K Live & Playback", "Smart H.265+ Encoding", "ONVIF Conformance", "DMSS Mobile App Integration"],
+    "image": "/assets/nvr/dah nvr.jpg"
+  },
+  {
+    "id": "hik-dvr",
+    "name": "Hikvision Turbo HD Digital Video Recorder",
+    "category": "nvr",
+    "categoryLabel": "NVR & DVR",
+    "brand": "Hikvision",
+    "description": "Flagship Turbo HD recorder with AcuSense false-alarm reduction and deep learning human/vehicle analysis.",
+    "specs": ["AcuSense Smart Filtering", "5-in-1 Adaptive Video Input", "Full HD Real-Time Recording", "Hik-Connect Cloud Service"],
+    "image": "/assets/nvr/hik dvr.jpg",
+    "badge": "Smart AI"
+  },
+  {
+    "id": "hik-nvr",
+    "name": "Hikvision Embedded Network Video Recorder",
+    "category": "nvr",
+    "categoryLabel": "NVR & DVR",
+    "brand": "Hikvision",
+    "description": "Dedicated high-capacity IP surveillance recorder supporting high megapixel cameras with smooth synchronized playback.",
+    "specs": ["High Incoming Bandwidth", "Synchronous Multi-Cam Playback", "Dual OS Reliability Design", "Audio & Alarm I/O"],
+    "image": "/assets/nvr/hik nvr.jpg"
+  },
+  {
+    "id": "prama-dvr",
+    "name": "Prama HD Digital Video Recorder",
+    "category": "nvr",
+    "categoryLabel": "NVR & DVR",
+    "brand": "Prama",
+    "description": "High reliability surveillance recorder made for Indian power conditions with stable continuous recording.",
+    "specs": ["Smart Encoding Efficiency", "Multi-Channel Live Preview", "Surge Protected Hardware", "Prama India Cloud"],
+    "image": "/assets/nvr/prama dvr.jpg"
+  },
+  {
+    "id": "prama-nvr",
+    "name": "Prama Network Video Recorder",
+    "category": "nvr",
+    "categoryLabel": "NVR & DVR",
+    "brand": "Prama",
+    "description": "Next-gen network recorder designed for smooth multi-camera surveillance in offices, stores, and warehouses.",
+    "specs": ["IP Camera Plug & Play", "Up to 4K HDMI Output", "Intelligent Video Analytics", "High HDD Capacity Support"],
+    "image": "/assets/nvr/prama nvr.jpg"
+  },
+  {
+    "id": "cp-poe",
+    "name": "CP PLUS PoE Network Switch",
+    "category": "power",
+    "categoryLabel": "Power Supply & PoE",
+    "brand": "CP Plus",
+    "description": "High-efficiency Power-over-Ethernet switch delivering power and data to IP cameras over single network cables.",
+    "specs": ["4 / 8 / 16 PoE Port Models", "Up to 250m Long Distance PoE", "Surge Protection up to 6KV", "Plug and Play Setup"],
+    "image": "/assets/power/cp poe.jpg",
+    "badge": "Essential"
+  },
+  {
+    "id": "hik-poe",
+    "name": "Hikvision Unmanaged PoE Switch",
+    "category": "power",
+    "categoryLabel": "Power Supply & PoE",
+    "brand": "Hikvision",
+    "description": "Intelligent power management PoE switch with VIP port priority to prevent video loss during traffic spikes.",
+    "specs": ["Smart PoE Power Allocation", "Redundant Power Design", "Extended Mode Support", "Robust Metal Housing"],
+    "image": "/assets/power/hik poe.png"
+  },
+  {
+    "id": "tp-poe",
+    "name": "TP-Link Desktop PoE Switch",
+    "category": "power",
+    "categoryLabel": "Power Supply & PoE",
+    "brand": "TP-Link",
+    "description": "Dependable fast ethernet & gigabit PoE switch ideal for small businesses and residential camera networks.",
+    "specs": ["IEEE 802.3af/at Compliant", "Auto-MDI/MDIX on all ports", "Durable Metal Casing", "Zero Configuration"],
+    "image": "/assets/power/tp poe.jpg"
+  },
+  {
+    "id": "true-poe",
+    "name": "Trueview Fast PoE Switch",
+    "category": "power",
+    "categoryLabel": "Power Supply & PoE",
+    "brand": "Trueview",
+    "description": "Heavy duty PoE switch with built-in lightning protection and stable power delivery for IP cameras.",
+    "specs": ["High Wattage Per Port", "Lightning & ESD Protection", "Status Indicator LEDs", "Wall & Desktop Mountable"],
+    "image": "/assets/power/true poe.jpg"
+  },
+  {
+    "id": "jk-smps",
+    "name": "JK Multi-Channel SMPS CCTV Power Supply",
+    "category": "power",
+    "categoryLabel": "Power Supply & PoE",
+    "brand": "JK Power",
+    "description": "Centralized 12V DC power supply box with individual fuse protection for powering multiple analog cameras.",
+    "specs": ["4 / 8 / 16 Channel Output", "Short Circuit & Overload Protection", "Key Lock Enclosure Box", "Regulated 12V DC Output"],
+    "image": "/assets/power/jk smp.jpg"
+  },
+  {
+    "id": "cp-smps",
+    "name": "CP PLUS SMPS Power Supply Unit",
+    "category": "power",
+    "categoryLabel": "Power Supply & PoE",
+    "brand": "CP Plus",
+    "description": "High grade regulated switching power supply designed for flicker-free camera operation and long life.",
+    "specs": ["High Efficiency Power Conversion", "Over-Voltage Protection", "Ventilated Metal Cabinet", "Thermal Shutdown Safety"],
+    "image": "/assets/power/smp cp.jpg"
+  },
+  {
+    "id": "3-plus-1-cable",
+    "name": "3+1 Coaxial CCTV Cable (Pure Copper)",
+    "category": "cables",
+    "categoryLabel": "Cables & Accessories",
+    "brand": "Lav Tech Standard",
+    "description": "Premium composite CCTV cable with video core and three power wires for long-distance distortion-free transmission.",
+    "specs": ["Pure Solid Copper Conductor", "Flame Retardant PVC Sheath", "Low Video Attenuation", "Available in 90m & 180m Rolls"],
+    "image": "/assets/cables/3+1 cable.jpg",
+    "badge": "Essential"
+  },
+  {
+    "id": "cat6-cable-roll",
+    "name": "High-Speed CAT6 UTP Network Cable Roll",
+    "category": "cables",
+    "categoryLabel": "Cables & Accessories",
+    "brand": "Lav Tech Standard",
+    "description": "High performance Gigabit Ethernet CAT6 cable with internal spline separator for high bandwidth IP surveillance.",
+    "specs": ["Gigabit 1000Mbps Speed", "305m (1000ft) Wooden/Easy Pull Box", "Pure Bare Copper Wires", "Weather & UV Resistant Jacket"],
+    "image": "/assets/cables/cat6.jpg",
+    "badge": "High Speed"
+  },
+  {
+    "id": "bnc-dc-connectors",
+    "name": "BNC & DC Heavy Duty Connectors (Pack)",
+    "category": "cables",
+    "categoryLabel": "Cables & Accessories",
+    "brand": "Lav Tech Standard",
+    "description": "Premium gold-plated copper BNC connectors and heavy-duty 12V DC male/female jack pins for secure connections.",
+    "specs": ["Gold-Plated Contact Pins", "Screw & Crimp Lock Design", "Prevents Signal Noise & Dropouts", "High Temp Resistant"],
+    "image": "/assets/cables/BNC DC con.jpg"
+  },
+  {
+    "id": "cat6-rj45-connectors",
+    "name": "CAT6 RJ45 Modular Connectors (Pack)",
+    "category": "cables",
+    "categoryLabel": "Cables & Accessories",
+    "brand": "Lav Tech Standard",
+    "description": "Transparent high-clarity 8P8C modular crimp connectors for terminating solid and stranded CAT6 network patch cords.",
+    "specs": ["50-Micron Gold Plated Contacts", "3-Prong Blade for Solid & Stranded Wire", "High Speed Data Transmission", "Snagless Fit"],
+    "image": "/assets/cables/cat6 connector.jpg"
+  }
+]

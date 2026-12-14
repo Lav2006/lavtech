@@ -1,0 +1,13 @@
+{
+  "enabled": false,
+  "badge": "",
+  "message": "Welcome to Lav Tech",
+  "linkText": "",
+  "linkUrl": "",
+  "theme": "amber",
+  "bgColor": "#f59e0b",
+  "textColor": "auto",
+  "fontSize": "sm",
+  "fontFamily": "sans",
+  "fontWeight": "semibold"
+}

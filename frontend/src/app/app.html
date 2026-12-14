@@ -1,0 +1,12 @@
+@if (isDashboard) {
+  <router-outlet />
+} @else {
+  <div class="min-h-screen flex flex-col">
+    <app-navbar />
+    <main class="flex-1">
+      <router-outlet />
+    </main>
+    <app-footer />
+    <app-whatsapp-button />
+  </div>
+}
