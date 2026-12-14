@@ -1,9 +1,10 @@
 # Lav Tech Backend (Spring Boot + MySQL + Firebase)
 
-Standalone Spring Boot `3.4.5` REST API & Dual-Sync service for Lav Tech Security & Surveillance.
+Standalone Spring Boot `3.5.16` REST API & Dual-Sync service for Lav Tech Security & Surveillance.
 
 ## Tech Stack
-- **Spring Boot 3.4.5** (Spring Web, Spring Data JPA, Validation)
+- **Java 25 LTS**
+- **Spring Boot 3.5.16** (Spring Web, Spring Data JPA, Validation)
 - **MySQL 8.0** (`lavtech_db`, schema in [database/schema.sql](database/schema.sql))
 - **Google Firebase Firestore** (`lavtech-cdc3a`) real-time dual-sync
 
