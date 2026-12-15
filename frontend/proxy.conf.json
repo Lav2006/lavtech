@@ -1,8 +1,8 @@
 {
   "/api": {
     "target": "https://lavtech-ao6l.onrender.com",
-    "secure": false,
-    "changeOrigin": false,
+    "secure": true,
+    "changeOrigin": true,
     "logLevel": "info"
   }
 }
