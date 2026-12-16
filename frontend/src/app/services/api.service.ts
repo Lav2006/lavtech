@@ -14,7 +14,7 @@ import {
 })
 export class ApiService {
   private http = inject(HttpClient);
-  private readonly baseUrl = '/api';
+  private readonly baseUrl = 'https://lavtech-ao6l.onrender.com/api';
 
   // ==================== PRODUCTS ====================
 
