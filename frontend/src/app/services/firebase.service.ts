@@ -4,8 +4,9 @@ import { getFirestore, Firestore, doc, onSnapshot, getDoc, setDoc } from 'fireba
 import {
   getAuth,
   Auth,
-  GoogleAuthProvider,
-  signInWithPopup,
+  sendSignInLinkToEmail,
+  isSignInWithEmailLink,
+  signInWithEmailLink,
   onAuthStateChanged,
   signOut,
   User,
@@ -20,6 +21,8 @@ const FIREBASE_CONFIG = {
   messagingSenderId: '692474109769',
   appId: '1:692474109769:web:04f0367e1fa298fdb60498',
 };
+
+const EMAIL_LINK_STORAGE_KEY = 'lavtech_admin_email_link';
 
 @Injectable({
   providedIn: 'root',
@@ -67,16 +70,40 @@ export class FirebaseService {
     return onAuthStateChanged(this.auth, cb);
   }
 
-  async signInWithGmail(): Promise<User> {
+  async sendEmailApprovalLink(email: string): Promise<void> {
     if (!this.auth) {
       throw new Error('Firebase Auth is not initialized.');
     }
-    const provider = new GoogleAuthProvider();
-    provider.addScope('email');
-    provider.addScope('profile');
-    provider.setCustomParameters({ prompt: 'select_account' });
-    const result = await signInWithPopup(this.auth, provider);
-    return result.user;
+    const redirectUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}/ram` : 'http://localhost:8081/ram';
+
+    await sendSignInLinkToEmail(this.auth, email, {
+      url: redirectUrl,
+      handleCodeInApp: true,
+    });
+
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(EMAIL_LINK_STORAGE_KEY, email);
+    }
+  }
+
+  isEmailApprovalCallback(): boolean {
+    if (!this.auth || typeof window === 'undefined') return false;
+    return isSignInWithEmailLink(this.auth, window.location.href);
+  }
+
+  getStoredApprovalEmail(): string {
+    if (typeof window === 'undefined') return '';
+    return window.localStorage.getItem(EMAIL_LINK_STORAGE_KEY) || '';
+  }
+
+  async completeEmailApprovalSignIn(email: string): Promise<User> {
+    if (!this.auth || typeof window === 'undefined') {
+      throw new Error('Firebase Auth is not initialized.');
+    }
+    const cred = await signInWithEmailLink(this.auth, email, window.location.href);
+    window.localStorage.removeItem(EMAIL_LINK_STORAGE_KEY);
+    return cred.user;
   }
 
   async getAdminDetails(uid: string): Promise<{ email?: string; phoneNumber?: string; role?: string; lastLoginAt?: string } | null> {
@@ -114,6 +141,9 @@ export class FirebaseService {
       try {
         await signOut(this.auth);
       } catch {}
+    }
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(EMAIL_LINK_STORAGE_KEY);
     }
     if (typeof document !== 'undefined') {
       document.cookie = 'lavtech_admin_session=; path=/; max-age=0';

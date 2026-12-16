@@ -92,29 +92,22 @@ export class ApiService {
 
   // ==================== ADMIN AUTH & SYSTEM HEALTH ====================
 
-  getAdminAuthConfig(): Observable<{ success: boolean; smtpConfigured: boolean; allowedEmailsHint: string }> {
-    return this.http.get<{ success: boolean; smtpConfigured: boolean; allowedEmailsHint: string }>(
+  getAdminAuthConfig(): Observable<{ success: boolean; authMode: string; allowedEmailsHint: string }> {
+    return this.http.get<{ success: boolean; authMode: string; allowedEmailsHint: string }>(
       `${this.baseUrl}/admin/auth/config`
     );
   }
 
-  requestEmailOtp(email: string): Observable<{ success: boolean; message?: string; error?: string }> {
-    return this.http.post<{ success: boolean; message?: string; error?: string }>(
-      `${this.baseUrl}/admin/auth/request-email-otp`,
+  checkEmailAllowed(email: string): Observable<{ success: boolean; email?: string; error?: string }> {
+    return this.http.post<{ success: boolean; email?: string; error?: string }>(
+      `${this.baseUrl}/admin/auth/check-email-allowed`,
       { email }
     );
   }
 
-  verifyEmailOtp(email: string, otp: string): Observable<{ success: boolean; sessionToken?: string; error?: string }> {
+  verifyEmailLinkLogin(uid: string, email: string): Observable<{ success: boolean; sessionToken?: string; error?: string }> {
     return this.http.post<{ success: boolean; sessionToken?: string; error?: string }>(
-      `${this.baseUrl}/admin/auth/verify-email-otp`,
-      { email, otp }
-    );
-  }
-
-  verifyGoogleLogin(uid: string, email: string): Observable<{ success: boolean; sessionToken?: string; error?: string }> {
-    return this.http.post<{ success: boolean; sessionToken?: string; error?: string }>(
-      `${this.baseUrl}/admin/auth/verify-google`,
+      `${this.baseUrl}/admin/auth/verify-email-link`,
       { uid, email }
     );
   }

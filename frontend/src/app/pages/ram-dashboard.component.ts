@@ -1022,14 +1022,35 @@ export class RamDashboardComponent implements OnInit, OnDestroy {
   private unsubAnn: (() => void) | null = null;
 
   ngOnInit(): void {
+    const isCallback = this.firebaseService.isEmailApprovalCallback();
     const hasCookie = typeof document !== 'undefined' && document.cookie.includes('lavtech_admin_session=');
-    if (hasCookie) {
+    if (hasCookie && !isCallback) {
       this.isAuthenticated.set(true);
       this.loadDashboardData();
-    } else {
-      this.firebaseService.logout();
-      this.isAuthenticated.set(false);
+      return;
     }
+
+    this.unsubAuth = this.firebaseService.onAuthChange((user) => {
+      if (user && user.email && !isCallback) {
+        this.api.verifyEmailLinkLogin(user.uid, user.email).subscribe({
+          next: (res) => {
+            if (res.success) {
+              this.isAuthenticated.set(true);
+              this.loadDashboardData();
+            } else {
+              this.firebaseService.logout();
+              this.isAuthenticated.set(false);
+            }
+          },
+          error: () => {
+            this.firebaseService.logout();
+            this.isAuthenticated.set(false);
+          },
+        });
+      } else {
+        this.isAuthenticated.set(false);
+      }
+    });
   }
 
   ngOnDestroy(): void {
