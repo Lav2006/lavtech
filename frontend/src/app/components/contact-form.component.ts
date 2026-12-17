@@ -151,7 +151,7 @@ export class ContactFormComponent {
         if (res.success) {
           this.status.set({
             type: 'success',
-            message: 'Thank you! Your inquiry has been saved to MySQL & synced with Lav Tech Cloud. We will contact you shortly.',
+            message: 'Thank you! Your inquiry has been saved. We will contact you shortly.',
           });
           this.formData = {
             name: '',
