@@ -70,12 +70,14 @@ export class FirebaseService {
     return onAuthStateChanged(this.auth, cb);
   }
 
-  async sendEmailApprovalLink(email: string): Promise<void> {
+  async sendEmailApprovalLink(email: string, requestId?: string): Promise<void> {
     if (!this.auth) {
       throw new Error('Firebase Auth is not initialized.');
     }
-    const redirectUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}/ram` : 'http://localhost:8081/ram';
+    const baseOrigin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:8081';
+    const redirectUrl = requestId
+      ? `${baseOrigin}/ram?reqId=${encodeURIComponent(requestId)}`
+      : `${baseOrigin}/ram`;
 
     await sendSignInLinkToEmail(this.auth, email, {
       url: redirectUrl,
@@ -104,6 +106,53 @@ export class FirebaseService {
     const cred = await signInWithEmailLink(this.auth, email, window.location.href);
     window.localStorage.removeItem(EMAIL_LINK_STORAGE_KEY);
     return cred.user;
+  }
+
+  listenToLoginRequest(
+    requestId: string,
+    callback: (data: { status?: string; email?: string; uid?: string; sessionToken?: string }) => void
+  ): () => void {
+    if (!this.db || !requestId) return () => {};
+    try {
+      return onSnapshot(
+        doc(this.db, 'admin_login_requests', requestId),
+        (snapshot) => {
+          if (snapshot.exists()) {
+            callback(snapshot.data() as { status?: string; email?: string; uid?: string; sessionToken?: string });
+          }
+        },
+        (err) => {
+          console.warn('Login request Firestore listener notice:', err);
+        }
+      );
+    } catch {
+      return () => {};
+    }
+  }
+
+  async markLoginRequestApprovedFirestore(
+    requestId: string,
+    uid: string,
+    email: string,
+    sessionToken: string
+  ): Promise<void> {
+    if (!this.db || !requestId) return;
+    try {
+      await setDoc(
+        doc(this.db, 'admin_login_requests', requestId),
+        {
+          requestId,
+          status: 'approved',
+          uid,
+          email,
+          sessionToken,
+          approvedAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+    } catch (e) {
+      console.warn('Firestore login request approval write notice:', e);
+    }
   }
 
   async getAdminDetails(uid: string): Promise<{ email?: string; phoneNumber?: string; role?: string; lastLoginAt?: string } | null> {

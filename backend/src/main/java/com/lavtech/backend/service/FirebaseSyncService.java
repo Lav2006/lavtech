@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.lavtech.backend.model.AdminLoginRequest;
 import com.lavtech.backend.model.AdminUser;
 import com.lavtech.backend.model.AnnouncementSetting;
 import com.lavtech.backend.model.Inquiry;
@@ -325,6 +326,34 @@ public class FirebaseSyncService {
             httpClient.send(req, HttpResponse.BodyHandlers.ofString());
         } catch (Exception e) {
             log.warn("Firestore admin user sync notice: {}", e.getMessage());
+        }
+    }
+
+    public void pushLoginRequestToFirestore(AdminLoginRequest loginReq) {
+        if (!isFirebaseEnabled() || loginReq == null || loginReq.getRequestId() == null) return;
+        try {
+            ObjectNode root = mapper.createObjectNode();
+            ObjectNode fields = mapper.createObjectNode();
+            putString(fields, "requestId", nonNull(loginReq.getRequestId()));
+            putString(fields, "email", nonNull(loginReq.getEmail()));
+            putString(fields, "status", nonNull(loginReq.getStatus(), "pending"));
+            putString(fields, "uid", nonNull(loginReq.getUid()));
+            putString(fields, "sessionToken", nonNull(loginReq.getSessionToken()));
+            putString(fields, "createdAt", nonNull(loginReq.getCreatedAt()));
+            putString(fields, "expiresAt", nonNull(loginReq.getExpiresAt()));
+            putString(fields, "approvedAt", nonNull(loginReq.getApprovedAt()));
+            root.set("fields", fields);
+
+            String encodedId = URLEncoder.encode(loginReq.getRequestId(), StandardCharsets.UTF_8);
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(baseDocUrl() + "/admin_login_requests/" + encodedId))
+                    .timeout(Duration.ofSeconds(8))
+                    .header("Content-Type", "application/json")
+                    .method("PATCH", HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(root)))
+                    .build();
+            httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+        } catch (Exception e) {
+            log.warn("Firestore login request sync notice: {}", e.getMessage());
         }
     }
 

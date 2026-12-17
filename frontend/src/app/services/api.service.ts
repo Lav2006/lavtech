@@ -105,10 +105,39 @@ export class ApiService {
     );
   }
 
-  verifyEmailLinkLogin(uid: string, email: string): Observable<{ success: boolean; sessionToken?: string; error?: string }> {
+  createLoginRequest(email: string): Observable<{ success: boolean; requestId?: string; email?: string; error?: string }> {
+    return this.http.post<{ success: boolean; requestId?: string; email?: string; error?: string }>(
+      `${this.baseUrl}/admin/auth/login-request`,
+      { email }
+    );
+  }
+
+  getLoginRequestStatus(requestId: string): Observable<{
+    success: boolean;
+    requestId?: string;
+    email?: string;
+    status?: string;
+    uid?: string;
+    sessionToken?: string;
+  }> {
+    return this.http.get<{
+      success: boolean;
+      requestId?: string;
+      email?: string;
+      status?: string;
+      uid?: string;
+      sessionToken?: string;
+    }>(`${this.baseUrl}/admin/auth/login-request/${encodeURIComponent(requestId)}`);
+  }
+
+  verifyEmailLinkLogin(
+    uid: string,
+    email: string,
+    requestId?: string
+  ): Observable<{ success: boolean; sessionToken?: string; error?: string }> {
     return this.http.post<{ success: boolean; sessionToken?: string; error?: string }>(
       `${this.baseUrl}/admin/auth/verify-email-link`,
-      { uid, email }
+      { uid, email, requestId: requestId || '' }
     );
   }
 

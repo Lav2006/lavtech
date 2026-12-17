@@ -51,6 +51,17 @@ CREATE TABLE IF NOT EXISTS admin_users (
   email VARCHAR(255),
   phone_number VARCHAR(50),
   role VARCHAR(50) DEFAULT 'admin',
-  auth_provider VARCHAR(64) DEFAULT 'gmail_oauth',
+  auth_provider VARCHAR(64) DEFAULT 'firebase_email_link',
   last_login_at VARCHAR(64)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS admin_login_requests (
+  request_id VARCHAR(128) NOT NULL PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'pending',
+  uid VARCHAR(128),
+  session_token VARCHAR(128),
+  created_at VARCHAR(64) NOT NULL,
+  expires_at VARCHAR(64) NOT NULL,
+  approved_at VARCHAR(64)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

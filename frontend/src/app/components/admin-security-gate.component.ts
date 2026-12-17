@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -57,6 +57,20 @@ import { ApiService } from '../services/api.service';
             <div class="text-sm font-bold text-amber-400">Verifying Firebase Email Approval...</div>
             <p class="text-xs text-slate-400">Confirming your sign-in link and unlocking the RAM Console.</p>
           </div>
+        } @else if (step() === 'approved_elsewhere') {
+          <div class="space-y-4 text-center bg-slate-950/70 rounded-2xl border border-emerald-500/30 p-5">
+            <div class="text-base font-extrabold text-emerald-400">Login Approved!</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Your dashboard window where you sent the request is now unlocked automatically. You can return to that window, or open the dashboard here as well.
+            </p>
+            <button
+              type="button"
+              (click)="openDashboardHere()"
+              class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl transition cursor-pointer shadow-lg"
+            >
+              Open Dashboard Here Too
+            </button>
+          </div>
         } @else if (step() === 'confirm_email') {
           <form (ngSubmit)="handleConfirmEmailForLink()" class="space-y-4">
             <p class="text-xs text-slate-300">
@@ -80,13 +94,16 @@ import { ApiService } from '../services/api.service';
           </form>
         } @else if (step() === 'sent') {
           <div class="space-y-4 text-center bg-slate-950/70 rounded-2xl border border-slate-800 p-5">
-            <div class="text-sm font-bold text-emerald-400">Approval Email Sent via Firebase!</div>
+            <div class="flex items-center justify-center gap-2 text-sm font-bold text-amber-400">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+              <span>Waiting for Email Approval...</span>
+            </div>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Open <strong class="text-white">{{ email }}</strong> and click the Firebase sign-in approval link to unlock the RAM Console automatically (no OTP needed).
+              Open <strong class="text-white">{{ email }}</strong> on any device and click the Firebase approval link. <strong class="text-emerald-400">This window will automatically open the dashboard</strong> once approved.
             </p>
             <button
               type="button"
-              (click)="step.set('request'); successMsg.set(null)"
+              (click)="resetToRequest()"
               class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition cursor-pointer"
             >
               Send Another Approval Link
@@ -121,29 +138,50 @@ import { ApiService } from '../services/api.service';
     </div>
   `,
 })
-export class AdminSecurityGateComponent implements OnInit {
+export class AdminSecurityGateComponent implements OnInit, OnDestroy {
   @Output() authenticated = new EventEmitter<void>();
 
   private firebaseService = inject(FirebaseService);
   private api = inject(ApiService);
 
-  step = signal<'request' | 'sent' | 'completing' | 'confirm_email'>('request');
+  step = signal<'request' | 'sent' | 'completing' | 'confirm_email' | 'approved_elsewhere'>('request');
 
   email = 'lavtech25@gmail.com';
   loading = signal(false);
   error = signal<string | null>(null);
   successMsg = signal<string | null>(null);
 
+  private activeRequestId = '';
+  private approvedSessionToken = '';
+  private unsubFirestoreReq: (() => void) | null = null;
+  private pollInterval: ReturnType<typeof setInterval> | null = null;
+
   async ngOnInit(): Promise<void> {
     if (this.firebaseService.isEmailApprovalCallback()) {
-      const savedEmail = this.firebaseService.getStoredApprovalEmail();
-      if (savedEmail) {
-        this.email = savedEmail;
-        await this.completeApproval(savedEmail);
+      const reqId = this.getRequestIdFromUrl();
+      this.activeRequestId = reqId;
+
+      let targetEmail = this.firebaseService.getStoredApprovalEmail();
+      if (!targetEmail && reqId) {
+        try {
+          const reqInfo = await firstValueFrom(this.api.getLoginRequestStatus(reqId));
+          if (reqInfo.success && reqInfo.email) {
+            targetEmail = reqInfo.email;
+          }
+        } catch {}
+      }
+
+      if (targetEmail) {
+        this.email = targetEmail;
+        await this.completeApproval(targetEmail, reqId);
       } else {
         this.step.set('confirm_email');
       }
     }
+  }
+
+  ngOnDestroy(): void {
+    this.stopWaitingWatchers();
   }
 
   async handleSendApprovalLink(): Promise<void> {
@@ -156,17 +194,20 @@ export class AdminSecurityGateComponent implements OnInit {
     this.error.set(null);
     this.successMsg.set(null);
     this.loading.set(true);
+    this.stopWaitingWatchers();
 
     try {
-      const check = await firstValueFrom(this.api.checkEmailAllowed(targetEmail));
-      if (!check.success) {
-        this.error.set(check.error || 'Email is not authorized.');
+      const reqRes = await firstValueFrom(this.api.createLoginRequest(targetEmail));
+      if (!reqRes.success || !reqRes.requestId) {
+        this.error.set(reqRes.error || 'Email is not authorized.');
         return;
       }
 
-      await this.firebaseService.sendEmailApprovalLink(targetEmail);
-      this.successMsg.set(`Firebase sent an approval link to ${targetEmail}.`);
+      this.activeRequestId = reqRes.requestId;
+      await this.firebaseService.sendEmailApprovalLink(targetEmail, this.activeRequestId);
+      this.successMsg.set(`Firebase sent an approval link to ${targetEmail}. Waiting for you to approve...`);
       this.step.set('sent');
+      this.startWaitingForApproval(this.activeRequestId, targetEmail);
     } catch (err: unknown) {
       const e = err as { code?: string; error?: { error?: string }; message?: string };
       if (e?.error?.error) {
@@ -177,7 +218,7 @@ export class AdminSecurityGateComponent implements OnInit {
         );
       } else if (e?.code === 'auth/unauthorized-continue-uri') {
         this.error.set(
-          'Add localhost to Firebase Console -> Authentication -> Settings -> Authorized domains.'
+          'Add this domain (localhost or lavtech.pages.dev) to Firebase Console -> Authentication -> Settings -> Authorized domains.'
         );
       } else {
         this.error.set(e?.message || 'Could not send Firebase approval link.');
@@ -187,11 +228,72 @@ export class AdminSecurityGateComponent implements OnInit {
     }
   }
 
-  async handleConfirmEmailForLink(): Promise<void> {
-    await this.completeApproval(this.email.trim().toLowerCase());
+  resetToRequest(): void {
+    this.stopWaitingWatchers();
+    this.step.set('request');
+    this.successMsg.set(null);
+    this.error.set(null);
   }
 
-  private async completeApproval(targetEmail: string): Promise<void> {
+  async handleConfirmEmailForLink(): Promise<void> {
+    await this.completeApproval(this.email.trim().toLowerCase(), this.activeRequestId);
+  }
+
+  openDashboardHere(): void {
+    if (this.approvedSessionToken) {
+      this.setSessionCookie(this.approvedSessionToken);
+    }
+    this.cleanUrl();
+    this.authenticated.emit();
+  }
+
+  private startWaitingForApproval(requestId: string, expectedEmail: string): void {
+    this.stopWaitingWatchers();
+
+    // 1. Instant real-time wake-up via Firebase Firestore listener
+    this.unsubFirestoreReq = this.firebaseService.listenToLoginRequest(requestId, (data) => {
+      if (data.status === 'approved' && (data.sessionToken || data.uid)) {
+        this.finishOriginWindowLogin(data.sessionToken || data.uid || '', data.email || expectedEmail);
+      }
+    });
+
+    // 2. Resilient polling fallback against Spring Boot + MySQL every 2.5s
+    this.pollInterval = setInterval(() => {
+      this.api.getLoginRequestStatus(requestId).subscribe({
+        next: (res) => {
+          if (res.success && res.status === 'approved' && (res.sessionToken || res.uid)) {
+            this.finishOriginWindowLogin(res.sessionToken || res.uid || '', res.email || expectedEmail);
+          } else if (res.success && res.status === 'expired') {
+            this.stopWaitingWatchers();
+            this.error.set('Approval request expired after 15 minutes. Please send a new link.');
+            this.step.set('request');
+          }
+        },
+        error: () => {},
+      });
+    }, 2500);
+  }
+
+  private finishOriginWindowLogin(sessionToken: string, approvedEmail: string): void {
+    this.stopWaitingWatchers();
+    this.setSessionCookie(sessionToken);
+    this.cleanUrl();
+    this.successMsg.set(`Approved (${approvedEmail})! Opening RAM Dashboard...`);
+    this.authenticated.emit();
+  }
+
+  private stopWaitingWatchers(): void {
+    if (this.unsubFirestoreReq) {
+      this.unsubFirestoreReq();
+      this.unsubFirestoreReq = null;
+    }
+    if (this.pollInterval) {
+      clearInterval(this.pollInterval);
+      this.pollInterval = null;
+    }
+  }
+
+  private async completeApproval(targetEmail: string, requestId: string): Promise<void> {
     this.step.set('completing');
     this.error.set(null);
     this.loading.set(true);
@@ -200,7 +302,7 @@ export class AdminSecurityGateComponent implements OnInit {
       const user = await this.firebaseService.completeEmailApprovalSignIn(targetEmail);
       const userEmail = (user.email || targetEmail).toLowerCase();
 
-      const res = await firstValueFrom(this.api.verifyEmailLinkLogin(user.uid, userEmail));
+      const res = await firstValueFrom(this.api.verifyEmailLinkLogin(user.uid, userEmail, requestId));
       if (!res.success) {
         await this.firebaseService.logout();
         this.error.set(res.error || 'Access denied for this email.');
@@ -208,15 +310,26 @@ export class AdminSecurityGateComponent implements OnInit {
         return;
       }
 
+      const token = res.sessionToken || user.uid;
+      this.approvedSessionToken = token;
+
       await this.firebaseService.recordAdminLoginFirestore(user.uid, userEmail, 'firebase_email_link');
-      if (typeof document !== 'undefined') {
-        document.cookie = `lavtech_admin_session=${encodeURIComponent(res.sessionToken || user.uid)}; path=/; max-age=86400; SameSite=Lax`;
+      if (requestId) {
+        await this.firebaseService.markLoginRequestApprovedFirestore(requestId, user.uid, userEmail, token);
       }
-      if (typeof window !== 'undefined') {
-        window.history.replaceState({}, document.title, '/ram');
+
+      this.setSessionCookie(token);
+      this.cleanUrl();
+
+      if (requestId) {
+        // Original window where the request was sent unlocks automatically;
+        // also offer one-click access in the approving window.
+        this.successMsg.set(`Email approved (${userEmail})!`);
+        this.step.set('approved_elsewhere');
+      } else {
+        this.successMsg.set(`Email approved (${userEmail})! Unlocking RAM Console...`);
+        this.authenticated.emit();
       }
-      this.successMsg.set(`Email approved (${userEmail})! Unlocking RAM Console...`);
-      this.authenticated.emit();
     } catch (err: unknown) {
       const e = err as { code?: string; error?: { error?: string }; message?: string };
       this.error.set(
@@ -225,6 +338,27 @@ export class AdminSecurityGateComponent implements OnInit {
       this.step.set('request');
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  private getRequestIdFromUrl(): string {
+    if (typeof window === 'undefined') return '';
+    try {
+      return new URLSearchParams(window.location.search).get('reqId') || '';
+    } catch {
+      return '';
+    }
+  }
+
+  private setSessionCookie(token: string): void {
+    if (typeof document !== 'undefined') {
+      document.cookie = `lavtech_admin_session=${encodeURIComponent(token)}; path=/; max-age=86400; SameSite=Lax`;
+    }
+  }
+
+  private cleanUrl(): void {
+    if (typeof window !== 'undefined') {
+      window.history.replaceState({}, document.title, '/ram');
     }
   }
 }
