@@ -809,7 +809,7 @@ import { AdminSecurityGateComponent } from '../components/admin-security-gate.co
                       <option value="TP-Link">TP-Link</option>
                       <option value="D-Link">D-Link</option>
                       <option value="Finolex">Finolex</option>
-                      <option value="Generic">Generic</option>
+                      
                     </select>
                   </div>
                 </div>
