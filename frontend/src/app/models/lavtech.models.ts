@@ -70,7 +70,6 @@ export const BRANDS = [
   'TP-Link',
   'D-Link',
   'Finolex',
-  'Generic',
 ];
 
 export const DEFAULT_ANNOUNCEMENT: AnnouncementConfig = {
