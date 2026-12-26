@@ -169,16 +169,22 @@ public class AdminController {
         AdminUser saved = saveAndSyncAdmin(uid, email, str(payload.get("phoneNumber")), "firebase_email_link");
 
         if (!requestId.isBlank()) {
-            loginRequestRepository.findById(requestId).ifPresent(loginReq -> {
-                if (!isExpired(loginReq.getExpiresAt())) {
-                    loginReq.setStatus("approved");
-                    loginReq.setUid(uid);
-                    loginReq.setSessionToken(uid);
-                    loginReq.setApprovedAt(Instant.now().toString());
-                    AdminLoginRequest updated = loginRequestRepository.save(loginReq);
-                    firebaseSyncService.pushLoginRequestToFirestore(updated);
-                }
+            AdminLoginRequest loginReq = loginRequestRepository.findById(requestId).orElseGet(() -> {
+                AdminLoginRequest created = new AdminLoginRequest();
+                created.setRequestId(requestId);
+                created.setEmail(email);
+                created.setCreatedAt(Instant.now().toString());
+                created.setExpiresAt(Instant.now().plus(15, ChronoUnit.MINUTES).toString());
+                return created;
             });
+            if (!isExpired(loginReq.getExpiresAt())) {
+                loginReq.setStatus("approved");
+                loginReq.setUid(uid);
+                loginReq.setSessionToken(uid);
+                loginReq.setApprovedAt(Instant.now().toString());
+                AdminLoginRequest updated = loginRequestRepository.save(loginReq);
+                firebaseSyncService.pushLoginRequestToFirestore(updated);
+            }
         }
 
         return ResponseEntity.ok(Map.of(

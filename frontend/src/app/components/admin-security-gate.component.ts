@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { FirebaseService } from '../services/firebase.service';
 import { ApiService } from '../services/api.service';
 
@@ -54,21 +54,28 @@ import { ApiService } from '../services/api.service';
 
         @if (step() === 'completing') {
           <div class="p-6 text-center space-y-3 bg-slate-950/70 rounded-2xl border border-slate-800">
+            <div class="w-7 h-7 border-2 border-amber-400/30 border-t-amber-400 rounded-full animate-spin mx-auto"></div>
             <div class="text-sm font-bold text-amber-400">Verifying Firebase Email Approval...</div>
             <p class="text-xs text-slate-400">Confirming your sign-in link and unlocking the RAM Console.</p>
           </div>
         } @else if (step() === 'approved_elsewhere') {
-          <div class="space-y-4 text-center bg-slate-950/70 rounded-2xl border border-emerald-500/30 p-5">
+          <div class="space-y-3 text-center bg-slate-950/70 rounded-2xl border border-emerald-500/30 p-5">
             <div class="text-base font-extrabold text-emerald-400">Login Approved!</div>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Your dashboard window where you sent the request is now unlocked automatically. You can return to that window, or open the dashboard here as well.
+              Your Lav Tech App or dashboard window where you sent the request is now unlocked automatically.
             </p>
+            <a
+              [href]="getAppReturnUrl()"
+              class="block w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold rounded-xl transition cursor-pointer shadow-lg"
+            >
+              Return to Lav Tech App
+            </a>
             <button
               type="button"
               (click)="openDashboardHere()"
               class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl transition cursor-pointer shadow-lg"
             >
-              Open Dashboard Here Too
+              Open Web Dashboard Here
             </button>
           </div>
         } @else if (step() === 'confirm_email') {
@@ -158,13 +165,28 @@ export class AdminSecurityGateComponent implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     if (this.firebaseService.isEmailApprovalCallback()) {
+      // Immediately switch away from 'request' so Send Mail UI never flashes
+      this.step.set('completing');
+
       const reqId = this.getRequestIdFromUrl();
       this.activeRequestId = reqId;
 
       let targetEmail = this.firebaseService.getStoredApprovalEmail();
+
+      // Fastest cross-device lookup: Firestore directly (works for both APK and Web requests)
+      if (!targetEmail && reqId) {
+        const fsInfo = await this.firebaseService.getLoginRequestFromFirestore(reqId);
+        if (fsInfo?.email) {
+          targetEmail = fsInfo.email;
+        }
+      }
+
+      // Secondary lookup: Spring Boot API with short timeout
       if (!targetEmail && reqId) {
         try {
-          const reqInfo = await firstValueFrom(this.api.getLoginRequestStatus(reqId));
+          const reqInfo = await firstValueFrom(
+            this.api.getLoginRequestStatus(reqId).pipe(timeout(4000))
+          );
           if (reqInfo.success && reqInfo.email) {
             targetEmail = reqInfo.email;
           }
@@ -197,7 +219,7 @@ export class AdminSecurityGateComponent implements OnInit, OnDestroy {
     this.stopWaitingWatchers();
 
     try {
-      const reqRes = await firstValueFrom(this.api.createLoginRequest(targetEmail));
+      const reqRes = await firstValueFrom(this.api.createLoginRequest(targetEmail).pipe(timeout(8000)));
       if (!reqRes.success || !reqRes.requestId) {
         this.error.set(reqRes.error || 'Email is not authorized.');
         return;
@@ -247,17 +269,19 @@ export class AdminSecurityGateComponent implements OnInit, OnDestroy {
     this.authenticated.emit();
   }
 
+  getAppReturnUrl(): string {
+    return `lavtech://approved?reqId=${encodeURIComponent(this.activeRequestId || '')}`;
+  }
+
   private startWaitingForApproval(requestId: string, expectedEmail: string): void {
     this.stopWaitingWatchers();
 
-    // 1. Instant real-time wake-up via Firebase Firestore listener
     this.unsubFirestoreReq = this.firebaseService.listenToLoginRequest(requestId, (data) => {
       if (data.status === 'approved' && (data.sessionToken || data.uid)) {
         this.finishOriginWindowLogin(data.sessionToken || data.uid || '', data.email || expectedEmail);
       }
     });
 
-    // 2. Resilient polling fallback against Spring Boot + MySQL every 2.5s
     this.pollInterval = setInterval(() => {
       this.api.getLoginRequestStatus(requestId).subscribe({
         next: (res) => {
@@ -299,31 +323,59 @@ export class AdminSecurityGateComponent implements OnInit, OnDestroy {
     this.loading.set(true);
 
     try {
-      const user = await this.firebaseService.completeEmailApprovalSignIn(targetEmail);
-      const userEmail = (user.email || targetEmail).toLowerCase();
-
-      const res = await firstValueFrom(this.api.verifyEmailLinkLogin(user.uid, userEmail, requestId));
-      if (!res.success) {
-        await this.firebaseService.logout();
-        this.error.set(res.error || 'Access denied for this email.');
-        this.step.set('request');
-        return;
+      let user = null;
+      try {
+        user = await this.firebaseService.completeEmailApprovalSignIn(targetEmail);
+      } catch (signInErr: unknown) {
+        // Fallback: if the link was already consumed in this tab/browser session, check current Firebase user
+        const existing = this.firebaseService.auth?.currentUser;
+        if (existing && existing.email?.toLowerCase() === targetEmail) {
+          user = existing;
+        } else {
+          throw signInErr;
+        }
       }
 
-      const token = res.sessionToken || user.uid;
+      const userEmail = (user.email || targetEmail).toLowerCase();
+      const token = user.uid;
       this.approvedSessionToken = token;
+
+      // Verify with Spring Boot backend (non-blocking if Render is waking up unless explicitly 403)
+      let backendToken = token;
+      try {
+        const res = await firstValueFrom(
+          this.api.verifyEmailLinkLogin(user.uid, userEmail, requestId).pipe(timeout(6000))
+        );
+        if (!res.success) {
+          await this.firebaseService.logout();
+          this.error.set(res.error || 'Access denied for this email.');
+          this.step.set('request');
+          return;
+        }
+        if (res.sessionToken) {
+          backendToken = res.sessionToken;
+          this.approvedSessionToken = backendToken;
+        }
+      } catch (backendErr: unknown) {
+        const httpErr = backendErr as { status?: number; error?: { error?: string } };
+        if (httpErr?.status === 403) {
+          await this.firebaseService.logout();
+          this.error.set(httpErr.error?.error || 'Access denied for this email.');
+          this.step.set('request');
+          return;
+        }
+        // Render cold-start or network delay: proceed with Firestore sync since Firebase Email Link is verified
+      }
 
       await this.firebaseService.recordAdminLoginFirestore(user.uid, userEmail, 'firebase_email_link');
       if (requestId) {
-        await this.firebaseService.markLoginRequestApprovedFirestore(requestId, user.uid, userEmail, token);
+        await this.firebaseService.markLoginRequestApprovedFirestore(requestId, user.uid, userEmail, backendToken);
       }
 
-      this.setSessionCookie(token);
+      this.setSessionCookie(backendToken);
       this.cleanUrl();
 
       if (requestId) {
-        // Original window where the request was sent unlocks automatically;
-        // also offer one-click access in the approving window.
         this.successMsg.set(`Email approved (${userEmail})!`);
         this.step.set('approved_elsewhere');
       } else {

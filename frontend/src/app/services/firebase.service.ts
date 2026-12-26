@@ -108,6 +108,19 @@ export class FirebaseService {
     return cred.user;
   }
 
+  async getLoginRequestFromFirestore(
+    requestId: string
+  ): Promise<{ status?: string; email?: string; uid?: string; sessionToken?: string } | null> {
+    if (!this.db || !requestId) return null;
+    try {
+      const snap = await getDoc(doc(this.db, 'admin_login_requests', requestId));
+      if (snap.exists()) {
+        return snap.data() as { status?: string; email?: string; uid?: string; sessionToken?: string };
+      }
+    } catch {}
+    return null;
+  }
+
   listenToLoginRequest(
     requestId: string,
     callback: (data: { status?: string; email?: string; uid?: string; sessionToken?: string }) => void
